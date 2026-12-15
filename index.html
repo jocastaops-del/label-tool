@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ラベル規格ナビ（試作品）</title>
+<style>
+:root{--ink:#17202a;--muted:#667085;--line:#d8dee8;--accent:#155eef;--soft:#eef4ff;--bg:#f7f8fa}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:20px}h1{margin:0 0 6px;font-size:26px}.sub{color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:18px;display:grid;grid-template-columns:360px 1fr;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;padding:9px;border:1px solid #b8c2d1;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:92px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}button.secondary{background:var(--soft);color:var(--accent)}
+.spec{width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:0 0 9px;padding:12px}.spec.active{border-color:var(--accent);background:var(--soft)}
+.spec b{display:block}.spec span{color:var(--muted);font-size:13px}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.meta div{background:var(--bg);border-radius:9px;padding:10px}.meta small{color:var(--muted);display:block}.notice{background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:11px;font-size:14px}
+#previewWrap{overflow:auto;background:#e9edf3;border-radius:12px;padding:18px;text-align:center}
+#sheet{position:relative;width:210mm;height:297mm;background:#fff;margin:auto;box-shadow:0 2px 14px #0002;transform-origin:top center}
+.label{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;word-break:break-word;padding:2mm;line-height:1.35}
+.label.border{outline:.25mm solid #98a2b3}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.small{font-size:13px;color:var(--muted)}
+@media(max-width:850px){main{grid-template-columns:1fr}#sheet{transform:scale(.62);margin-bottom:-112mm}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}header,main>.left,.no-print{display:none!important}main{display:block;padding:0;max-width:none}.card{border:0;padding:0;margin:0}#previewWrap{overflow:visible;background:#fff;padding:0}#sheet{box-shadow:none;transform:none!important;margin:0}.label.border{outline:.2mm solid #777}}
+</style>
+</head>
+<body>
+<header><h1>ラベル規格ナビ（試作品）</h1><div class="sub">規格検索から配置プレビュー、印刷用表示まで。入力内容はブラウザ外へ送信されません。 <a href="labels/">型番別ページ一覧</a></div></header>
+<main>
+<section class="left">
+<div class="card"><h2>規格検索</h2>
+<label>キーワード</label><input id="q" placeholder="例: 12面、宛名、86">
+<div class="row"><div><label>用途</label><select id="use"><option value="">すべて</option><option value="address">宛名</option><option value="product">商品</option><option value="shelf">棚札</option><option value="barcode">バーコード</option><option value="file">ファイル</option></select></div>
+<div><label>面数</label><select id="count"><option value="">すべて</option></select></div></div>
+<label>素材</label><select id="material"><option value="">すべて</option><option value="paper">紙</option></select>
+<p class="small" id="resultCount"></p><div id="specList"></div></div>
+<div class="card"><h2>配置内容</h2>
+<label>方式</label><select id="mode"><option value="same">全面同じ文字</option><option value="serial">連番</option><option value="csv">CSV／改行貼り付け</option></select>
+<label>文字</label><textarea id="text">サンプル商店
+東京都千代田区1-1-1</textarea>
+<div class="row"><div><label>連番開始</label><input id="serialStart" type="number" value="1"></div><div><label>文字サイズ(pt)</label><input id="fontSize" type="number" value="11" min="6" max="36"></div></div>
+<div class="row"><div><label>印刷開始位置</label><input id="startPos" type="number" value="1" min="1"></div><div><label>横位置</label><select id="align"><option value="center">中央</option><option value="flex-start">左</option><option value="flex-end">右</option></select></div></div>
+<label><input id="border" type="checkbox" checked style="width:auto"> テスト印刷用の枠線を表示</label>
+<div class="actions"><button id="printBtn">印刷／PDF保存</button><button class="secondary" id="sampleBtn">CSVサンプル</button></div>
+<p class="small">印刷時は倍率100%、「実際のサイズ」を選び、まず普通紙でテスト印刷してください。</p></div>
+</section>
+<section>
+<div class="card"><h2 id="detailTitle"></h2><div class="meta" id="detailMeta"></div>
+<p class="small" id="sourceInfo"></p>
+<p class="notice">これはローカル試作品です。規格値はプラス公式カタログの面付け図で確認した事実情報です。仕様変更の可能性があるため、印刷前に手元の用紙品番と公式情報で再確認してください。</p>
+<h2 style="margin-top:18px">配置プレビュー（A4実寸）</h2><div id="previewWrap"><div id="sheet"></div></div></div>
+</section>
+</main>
+<script>
+const SPECS=[
+ {
+  "id": "plus-me552",
+  "name": "A4 2面 210×148.5mm（PLUS ME-552）",
+  "productCode": "ME-552",
+  "cols": 1,
+  "rows": 2,
+  "w": 210,
+  "h": 148.5,
+  "mt": 0,
+  "ml": 0,
+  "px": 210,
+  "py": 148.5,
+  "uses": [
+   "address",
+   "product"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me554",
+  "name": "A4 4面 105×148.5mm（PLUS ME-554）",
+  "productCode": "ME-554",
+  "cols": 2,
+  "rows": 2,
+  "w": 105,
+  "h": 148.5,
+  "mt": 0,
+  "ml": 0,
+  "px": 105,
+  "py": 148.5,
+  "uses": [
+   "address",
+   "product"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me558",
+  "name": "A4 8面 105×74.25mm（PLUS ME-558）",
+  "productCode": "ME-558",
+  "cols": 2,
+  "rows": 4,
+  "w": 105,
+  "h": 74.25,
+  "mt": 0,
+  "ml": 0,
+  "px": 105,
+  "py": 74.25,
+  "uses": [
+   "address",
+   "product",
+   "shelf"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me501",
+  "name": "A4 10面 86.4×50.8mm（PLUS ME-501）",
+  "productCode": "ME-501",
+  "cols": 2,
+  "rows": 5,
+  "w": 86.4,
+  "h": 50.8,
+  "mt": 21.2,
+  "ml": 18.6,
+  "px": 86.4,
+  "py": 50.8,
+  "uses": [
+   "address",
+   "product"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me507",
+  "name": "A4 12面 86.4×42.3mm（PLUS ME-507）",
+  "productCode": "ME-507",
+  "cols": 2,
+  "rows": 6,
+  "w": 86.4,
+  "h": 42.3,
+  "mt": 21.2,
+  "ml": 18.6,
+  "px": 86.4,
+  "py": 42.3,
+  "uses": [
+   "address",
+   "product",
+   "shelf"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me513",
+  "name": "A4 12面 83.8×42.3mm（PLUS ME-513）",
+  "productCode": "ME-513",
+  "cols": 2,
+  "rows": 6,
+  "w": 83.8,
+  "h": 42.3,
+  "mt": 21.5,
+  "ml": 19.3,
+  "px": 87.6,
+  "py": 42.3,
+  "uses": [
+   "address",
+   "product"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": "横ピッチは公式寸法図の左余白19.3mm・列間3.8mmから算出。"
+ },
+ {
+  "id": "plus-me503",
+  "name": "A4 18面 70×42.3mm（PLUS ME-503）",
+  "productCode": "ME-503",
+  "cols": 3,
+  "rows": 6,
+  "w": 70,
+  "h": 42.3,
+  "mt": 21.2,
+  "ml": 0,
+  "px": 70,
+  "py": 42.3,
+  "uses": [
+   "address",
+   "product",
+   "barcode"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me519",
+  "name": "A4 18面 63.5×46.5mm（PLUS ME-519）",
+  "productCode": "ME-519",
+  "cols": 3,
+  "rows": 6,
+  "w": 63.5,
+  "h": 46.5,
+  "mt": 9,
+  "ml": 7.2,
+  "px": 66.05,
+  "py": 46.5,
+  "uses": [
+   "product",
+   "shelf"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": "横ピッチはA4幅210mm、左余白7.2mm、ラベル幅63.5mm×3列から列間2.55mmとして算出。"
+ },
+ {
+  "id": "plus-me505",
+  "name": "A4 21面 70×38.1mm（PLUS ME-505）",
+  "productCode": "ME-505",
+  "cols": 3,
+  "rows": 7,
+  "w": 70,
+  "h": 38.1,
+  "mt": 14.8,
+  "ml": 0,
+  "px": 70,
+  "py": 38.1,
+  "uses": [
+   "address",
+   "product",
+   "barcode"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me506",
+  "name": "A4 24面 70×33.9mm（PLUS ME-506）",
+  "productCode": "ME-506",
+  "cols": 3,
+  "rows": 8,
+  "w": 70,
+  "h": 33.9,
+  "mt": 12.7,
+  "ml": 0,
+  "px": 70,
+  "py": 33.9,
+  "uses": [
+   "product",
+   "barcode",
+   "shelf"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me515",
+  "name": "A4 24面 66×33.9mm（PLUS ME-515）",
+  "productCode": "ME-515",
+  "cols": 3,
+  "rows": 8,
+  "w": 66,
+  "h": 33.9,
+  "mt": 12.9,
+  "ml": 6,
+  "px": 66,
+  "py": 33.9,
+  "uses": [
+   "address",
+   "product",
+   "barcode"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ },
+ {
+  "id": "plus-me514",
+  "name": "A4 44面 48.3×25.4mm（PLUS ME-514）",
+  "productCode": "ME-514",
+  "cols": 4,
+  "rows": 11,
+  "w": 48.3,
+  "h": 25.4,
+  "mt": 8.8,
+  "ml": 8.4,
+  "px": 48.3,
+  "py": 25.4,
+  "uses": [
+   "barcode",
+   "product",
+   "file"
+  ],
+  "material": "paper",
+  "sourceName": "プラス公式カタログ「マルチラベル」面付け図／公式ラインナップ",
+  "sourceUrl": "https://itemplus.plus.co.jp/catalog/fileDownload?fileID=t010000010653&volumeName=00019",
+  "lineupUrl": "https://bungu.plus.co.jp/labellab/lineup/usual/",
+  "checkedAt": "2026-12-15",
+  "note": ""
+ }
+];
+const useNames={address:"宛名",product:"商品",shelf:"棚札",barcode:"バーコード",file:"ファイル"};
+const matNames={paper:"紙",water:"耐水",transparent:"透明"};
+let selected=SPECS.find(s=>s.id===new URLSearchParams(location.search).get("spec"))||SPECS.find(s=>s.id==="plus-me507")||SPECS[0];
+const $=id=>document.getElementById(id);
+[...new Set(SPECS.map(s=>s.cols*s.rows))].sort((a,b)=>a-b).forEach(n=>$("count").insertAdjacentHTML("beforeend",`<option>${n}</option>`));
+function filtered(){const q=$("q").value.trim().toLowerCase();return SPECS.filter(s=>(!q||`${s.name} ${s.w} ${s.h} ${s.uses.map(u=>useNames[u]).join(" ")}`.toLowerCase().includes(q))&&(!$("use").value||s.uses.includes($("use").value))&&(!$("count").value||s.cols*s.rows==$("count").value)&&(!$("material").value||s.material==$("material").value))}
+function renderList(){const list=filtered();$("resultCount").textContent=`${list.length}件`; $("specList").innerHTML=list.map(s=>`<button class="spec ${s.id===selected.id?"active":""}" data-id="${s.id}"><b>${s.name}</b><span>${s.cols}列×${s.rows}行 / ${s.uses.map(u=>useNames[u]).join("・")} / ${matNames[s.material]}</span></button>`).join("")||"<p>該当する規格がありません。</p>";
+document.querySelectorAll(".spec").forEach(b=>b.onclick=()=>{selected=SPECS.find(s=>s.id===b.dataset.id);render()})}
+function contents(){const mode=$("mode").value,text=$("text").value;
+if(mode==="csv")return text.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(",").join("\n"));
+if(mode==="serial"){const start=Number($("serialStart").value)||1;return Array.from({length:selected.cols*selected.rows},(_,i)=>text.replaceAll("{n}",start+i))}
+return Array(selected.cols*selected.rows).fill(text)}
+function render(){renderList();const s=selected;$("detailTitle").textContent=s.name;
+$("detailMeta").innerHTML=[["用紙","A4 210×297mm"],["面付け",`${s.cols}列×${s.rows}行（${s.cols*s.rows}面）`],["ラベル寸法",`${s.w}×${s.h}mm`],["余白",`上${s.mt}mm / 左${s.ml}mm`],["ピッチ",`${s.px}×${s.py}mm`],["用途",s.uses.map(u=>useNames[u]).join("・")],["素材",matNames[s.material]],["出典確認日",s.checkedAt],["品番",s.productCode]].map(x=>`<div><small>${x[0]}</small>${x[1]}</div>`).join("");
+ $("sourceInfo").innerHTML=`出典: <a href="${s.sourceUrl}" target="_blank" rel="noopener">${s.sourceName}</a>（確認日 ${s.checkedAt}）${s.note?"<br>"+s.note:""}`;
+const vals=contents(),start=Math.max(1,Number($("startPos").value)||1)-1;
+$("sheet").innerHTML=Array.from({length:s.cols*s.rows},(_,i)=>{const col=i%s.cols,row=Math.floor(i/s.cols);const value=i<start?"":(vals[i-start]||"");
+return `<div class="label ${$("border").checked?"border":""}" style="left:${s.ml+col*s.px}mm;top:${s.mt+row*s.py}mm;width:${s.w}mm;height:${s.h}mm;font-size:${$("fontSize").value}pt;justify-content:${$("align").value};text-align:${$("align").value==="center"?"center":$("align").value==="flex-start"?"left":"right"}">${value.replaceAll("&","&amp;").replaceAll("<","&lt;")}</div>`}).join("")}
+["q","use","count","material","mode","text","serialStart","fontSize","startPos","align","border"].forEach(id=>$(id).addEventListener("input",render));
+$("printBtn").onclick=()=>window.print();
+$("sampleBtn").onclick=()=>{$("mode").value="csv";$("text").value="山田太郎,東京都新宿区1-1-1\n佐藤花子,大阪府大阪市2-2-2\n鈴木一郎,愛知県名古屋市3-3-3";render()};
+render();
+</script>
+</body></html>
