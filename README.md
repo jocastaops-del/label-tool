@@ -1,6 +1,6 @@
 # ラベル規格ナビ 試作品
 
-実験B「印刷ラベル規格DB＋配置PDF生成」のローカル試作品。外部公開用ではない。
+実験B「印刷ラベル規格DB＋配置PDF生成」の試作品。公開先: https://jocastaops-del.github.io/label-tool/ （2026-12-15公開）。再生成は SITE_BASE_URL=https://jocastaops-del.github.io/label-tool/ python3 generate_seo.py、検証は node test.mjs。
 
 ## 起動
 
@@ -66,22 +66,16 @@ python3 ~/workspace/goals/ai/prototypes/label-tool/generate_seo.py
 - `labels/plus-meXXX/index.html`: 12規格分の静的ページ
 - `sitemap.xml`: トップ、型番一覧、12規格ページの計14 URL
 
-各型番ページには、固有のtitle・meta description、canonical案、パンくず、規格表、印刷手順、配置ツールへのリンク、近い規格4件への内部リンク、出典・免責、JSON-LDを含める。未公開試作品のため `noindex,nofollow` を付け、canonicalとサイトマップの基準URLは仮の `https://example.invalid/label-tool/` としている。
+各型番ページには、固有のtitle・meta description、canonical、パンくず、規格表、印刷手順、配置ツールへのリンク、近い規格4件への内部リンク、出典・免責、JSON-LDを含める。2026-12-15に公開済みのため `noindex` は付けず、canonicalとサイトマップの基準URLは公開先 `https://jocastaops-del.github.io/label-tool/` が生成器の既定値。別の公開先へ出す場合のみ `SITE_BASE_URL` で上書きする。
 
-公開URLが承認されたら、基準URLを指定して再生成する。
-
-```bash
-SITE_BASE_URL=https://公開先.example/label-tool/ python3 ~/workspace/goals/ai/prototypes/label-tool/generate_seo.py
-```
-
-公開時には、あわせて `noindex,nofollow` の解除可否、robots.txt、Search Console登録、商標・PR表示を確認する。
+再生成後は `node test.mjs` で誤記・旧状態表示（未公開・example.invalid・noindex）の残存がないことを確認してから公開先へ反映する。Search Console登録済み（2026-12-15）、GA4設置済み。
 
 ## 注意
 
 - 規格値は2026-12-15に公式公開情報で確認した事実情報だが、仕様変更の可能性がある。
 - 印刷前に手元の用紙品番とメーカー公式情報で再確認し、倍率100%で普通紙へテスト印刷する。
 - メーカー名・品番は用紙選択のための事実表示であり、提携・推奨を意味しない。
-- 公開前に商標・ドメイン・PR表示・計測方法を確認する。
+- 商標・PR表示・計測方法は公開済み状態を維持し、変更時に再確認する。
 
 ## テスト
 
