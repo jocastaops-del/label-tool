@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ラベル印刷のずれ・型番選びFAQ | ラベル規格ナビ</title>
+<meta name="description" content="A4ラベルシートの印刷ずれの切り分け、同じ面数で寸法が違う型番（12面・18面・24面）の区別、未収録型番の確認方法をまとめたFAQ。">
+<link rel="canonical" href="https://jocastaops-del.github.io/label-tool/faq/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ラベル印刷のずれ・型番選びFAQ">
+<meta property="og:description" content="A4ラベルシートの印刷ずれの切り分け、同じ面数で寸法が違う型番（12面・18面・24面）の区別、未収録型番の確認方法をまとめたFAQ。">
+<meta property="og:url" content="https://jocastaops-del.github.io/label-tool/faq/">
+<style>:root{--ink:#17202a;--muted:#667085;--line:#d8dee8;--accent:#155eef;--soft:#eef4ff;--bg:#f7f8fa}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header,footer{background:#fff;border-bottom:1px solid var(--line)}header div,footer div,main{max-width:960px;margin:auto;padding:20px}
+footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);font-size:14px}
+h1{font-size:30px;line-height:1.35;margin:8px 0 12px}h2{margin-top:34px}a{color:var(--accent)}
+.breadcrumb,.lead,.small{color:var(--muted)}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:var(--soft);width:34%}
+.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:9px;padding:11px 16px;margin:8px 0}
+.notice{background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:13px}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:0;list-style:none}
+.related a{display:block;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none}
+.related span{display:block;color:var(--muted);font-size:14px}.spec-list{padding-left:1.4em}
+@media(max-width:640px){h1{font-size:24px}header div,footer div,main{padding:16px}th{width:42%}}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ラベル印刷がずれます。何から確認すればいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "順番に切り分けてください。(1)印刷倍率は100％（実際のサイズ）か。「用紙に合わせる」になっていると全体が縮みます。(2)用紙の向きと給紙方向は合っているか。(3)いきなりラベル用紙へ印刷せず、普通紙へテスト印刷して実物と重ねたか。(4)それでも一定方向にずれる場合はプリンタの給紙ずれの可能性があるため、配置ツールの印刷開始位置で少しずつ補正してください。実機での位置は保証できないため、必ずテスト印刷で確認してください。"}}, {"@type": "Question", "name": "同じ面数なのに型番が複数あります。どれを選べばいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "面数だけでは決まりません。ラベル寸法（幅×高さ）と上・左余白が違う型番が同じ面数で存在します。下の「混同しやすい組」で手元の用紙パッケージの寸法と照らし、一致する型番を選んでください。"}}, {"@type": "Question", "name": "使いたい型番が一覧にありません。", "acceptedAnswer": {"@type": "Answer", "text": "このツールは出典確認済みの12規格だけを扱い、未収録の型番を推測で案内しません。パッケージに記載の面数・ラベル寸法・余白を読み取り、メーカー公式ページで確認してください。寸法が近い規格を代用すると印刷位置がずれることがあります。"}}, {"@type": "Question", "name": "宛名リストなどの個人情報は送信されますか？", "acceptedAnswer": {"@type": "Answer", "text": "配置ツールへの入力内容はブラウザ外へ送信されません。ただし、住所や氏名のリストを他のサービスやチャットへ貼り付けるのは避けてください。"}}, {"@type": "Question", "name": "メーカーの公式ツールですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。メーカー名・品番は用紙選択のための事実表示であり、提携・推奨を意味しません。規格値は2026-12-15に公式公開情報で確認したものですが、仕様変更の可能性があるため印刷前に公式情報を再確認してください。"}}]}</script>
+</head>
+<body>
+<header><div><a href="../">ラベル規格ナビ（試作品）</a>　<a href="../labels/">型番一覧</a></div></header>
+<main>
+<nav class="breadcrumb" aria-label="パンくず"><a href="../">トップ</a> ＞ FAQ</nav>
+<h1>ラベル印刷のずれ・型番選びFAQ</h1>
+<p class="lead">出典確認済み12規格（2026-12-15確認）をもとに、印刷ずれの切り分けと型番の区別方法をまとめました。</p>
+<p><a class="cta" href="../">規格検索・配置ツールを開く</a></p>
+<section class="card"><h2>ラベル印刷がずれます。何から確認すればいいですか？</h2><p>順番に切り分けてください。(1)印刷倍率は100％（実際のサイズ）か。「用紙に合わせる」になっていると全体が縮みます。(2)用紙の向きと給紙方向は合っているか。(3)いきなりラベル用紙へ印刷せず、普通紙へテスト印刷して実物と重ねたか。(4)それでも一定方向にずれる場合はプリンタの給紙ずれの可能性があるため、配置ツールの印刷開始位置で少しずつ補正してください。実機での位置は保証できないため、必ずテスト印刷で確認してください。</p></section>
+<section class="card"><h2>同じ面数なのに型番が複数あります。どれを選べばいいですか？</h2><p>面数だけでは決まりません。ラベル寸法（幅×高さ）と上・左余白が違う型番が同じ面数で存在します。下の「混同しやすい組」で手元の用紙パッケージの寸法と照らし、一致する型番を選んでください。</p></section>
+<section class="card"><h2>使いたい型番が一覧にありません。</h2><p>このツールは出典確認済みの12規格だけを扱い、未収録の型番を推測で案内しません。パッケージに記載の面数・ラベル寸法・余白を読み取り、メーカー公式ページで確認してください。寸法が近い規格を代用すると印刷位置がずれることがあります。</p></section>
+<section class="card"><h2>宛名リストなどの個人情報は送信されますか？</h2><p>配置ツールへの入力内容はブラウザ外へ送信されません。ただし、住所や氏名のリストを他のサービスやチャットへ貼り付けるのは避けてください。</p></section>
+<section class="card"><h2>メーカーの公式ツールですか？</h2><p>いいえ。メーカー名・品番は用紙選択のための事実表示であり、提携・推奨を意味しません。規格値は2026-12-15に公式公開情報で確認したものですが、仕様変更の可能性があるため印刷前に公式情報を再確認してください。</p></section>
+<section class="card">
+<h2>混同しやすい組（同じ面数・違う寸法）</h2>
+<ul>
+<li><strong>12面は2種あります。</strong>ME-507（86.4×42.3mm、上21.2・左18.6mm）／ME-513（83.8×42.3mm、上21.5・左19.3mm）。面数だけでなくラベル幅と左余白で区別してください。<br><a href="../labels/plus-me507/">ME-507の規格ページ</a>　<a href="../labels/plus-me513/">ME-513の規格ページ</a></li>
+<li><strong>18面は2種あります。</strong>ME-503（70×42.3mm、上21.2・左0mm）／ME-519（63.5×46.5mm、上9・左7.2mm）。面数だけでなくラベル幅と左余白で区別してください。<br><a href="../labels/plus-me503/">ME-503の規格ページ</a>　<a href="../labels/plus-me519/">ME-519の規格ページ</a></li>
+<li><strong>24面は2種あります。</strong>ME-506（70×33.9mm、上12.7・左0mm）／ME-515（66×33.9mm、上12.9・左6mm）。面数だけでなくラベル幅と左余白で区別してください。<br><a href="../labels/plus-me506/">ME-506の規格ページ</a>　<a href="../labels/plus-me515/">ME-515の規格ページ</a></li>
+</ul>
+</section>
+<section class="card">
+<h2>出典と免責</h2>
+<p>規格値はプラス公式カタログ「マルチラベル」面付け図と公式ラインナップで2026-12-15に確認した事実情報です。公式の表や図版は転載していません。</p>
+<p class="notice">仕様変更の可能性があるため、印刷前に手元の用紙品番とメーカー公式情報を再確認し、倍率100％で普通紙へテスト印刷してください。メーカー名・品番は事実表示であり、提携・推奨を意味しません。本ツールは試作品であり、規格の正確性を保証するものではありません。</p>
+</section>
+</main>
+<footer><div>ラベル規格ナビ（試作品）。入力内容はブラウザ外へ送信されません。</div></footer>
+</body>
+</html>
