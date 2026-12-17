@@ -211,7 +211,7 @@ def hub_page() -> str:
 <nav class="breadcrumb" aria-label="パンくず"><a href="../">トップ</a> ＞ 型番一覧</nav>
 <h1>PLUSラベル用紙 型番一覧</h1>
 <p class="lead">出典確認済みのA4ラベル用紙12規格です。型番を選ぶと、面付け・寸法・余白・ピッチと配置プレビューへのリンクを確認できます。</p>
-<p><a class="cta" href="../">規格検索・配置ツールを開く</a></p>
+<p><a class="cta" href="../">規格検索・配置ツールを開く</a>　<a href="../faq/">印刷ずれ・型番選びFAQ</a></p>
 <section class="card">
 <h2>全12規格</h2>
 <ol class="spec-list">
@@ -230,8 +230,97 @@ def hub_page() -> str:
 """
 
 
+def faq_page() -> str:
+    """Troubleshooting / model-selection FAQ, converted from the P-010 Poe bot draft.
+
+    Facts (faces, sizes, margins) are derived from specs.json only; no new
+    spec values are introduced here.
+    """
+    canonical = f"{BASE_URL}faq/"
+    by_faces: dict[int, list[dict]] = {}
+    for spec in SPECS:
+        by_faces.setdefault(faces(spec), []).append(spec)
+    confusion = []
+    for count in sorted(by_faces):
+        group = by_faces[count]
+        if len(group) < 2:
+            continue
+        parts = "／".join(
+            f'{esc(g["productCode"])}（{g["w"]}×{g["h"]}mm、上{g["mt"]}・左{g["ml"]}mm）'
+            for g in group
+        )
+        links = "　".join(
+            f'<a href="../labels/{slug(g)}/">{esc(g["productCode"])}の規格ページ</a>' for g in group
+        )
+        confusion.append(f"<li><strong>{count}面は{len(group)}種あります。</strong>{parts}。面数だけでなくラベル幅と左余白で区別してください。<br>{links}</li>")
+    confusion_html = "\n".join(confusion)
+    qa = [
+        ("ラベル印刷がずれます。何から確認すればいいですか？",
+         "順番に切り分けてください。(1)印刷倍率は100％（実際のサイズ）か。「用紙に合わせる」になっていると全体が縮みます。(2)用紙の向きと給紙方向は合っているか。(3)いきなりラベル用紙へ印刷せず、普通紙へテスト印刷して実物と重ねたか。(4)それでも一定方向にずれる場合はプリンタの給紙ずれの可能性があるため、配置ツールの印刷開始位置で少しずつ補正してください。実機での位置は保証できないため、必ずテスト印刷で確認してください。"),
+        ("同じ面数なのに型番が複数あります。どれを選べばいいですか？",
+         "面数だけでは決まりません。ラベル寸法（幅×高さ）と上・左余白が違う型番が同じ面数で存在します。下の「混同しやすい組」で手元の用紙パッケージの寸法と照らし、一致する型番を選んでください。"),
+        ("使いたい型番が一覧にありません。",
+         "このツールは出典確認済みの12規格だけを扱い、未収録の型番を推測で案内しません。パッケージに記載の面数・ラベル寸法・余白を読み取り、メーカー公式ページで確認してください。寸法が近い規格を代用すると印刷位置がずれることがあります。"),
+        ("宛名リストなどの個人情報は送信されますか？",
+         "配置ツールへの入力内容はブラウザ外へ送信されません。ただし、住所や氏名のリストを他のサービスやチャットへ貼り付けるのは避けてください。"),
+        ("メーカーの公式ツールですか？",
+         "いいえ。メーカー名・品番は用紙選択のための事実表示であり、提携・推奨を意味しません。規格値は2026-12-15に公式公開情報で確認したものですが、仕様変更の可能性があるため印刷前に公式情報を再確認してください。"),
+    ]
+    qa_html = "\n".join(
+        f'<section class="card"><h2>{esc(q)}</h2><p>{esc(a)}</p></section>' for q, a in qa
+    )
+    structured = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q,
+             "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa
+        ],
+    }
+    description = "A4ラベルシートの印刷ずれの切り分け、同じ面数で寸法が違う型番（12面・18面・24面）の区別、未収録型番の確認方法をまとめたFAQ。"
+    return f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ラベル印刷のずれ・型番選びFAQ | ラベル規格ナビ</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ラベル印刷のずれ・型番選びFAQ">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(canonical)}">
+<style>{CSS}</style>
+<script type="application/ld+json">{json.dumps(structured, ensure_ascii=False)}</script>
+</head>
+<body>
+<header><div><a href="../">ラベル規格ナビ（試作品）</a>　<a href="../labels/">型番一覧</a></div></header>
+<main>
+<nav class="breadcrumb" aria-label="パンくず"><a href="../">トップ</a> ＞ FAQ</nav>
+<h1>ラベル印刷のずれ・型番選びFAQ</h1>
+<p class="lead">出典確認済み12規格（2026-12-15確認）をもとに、印刷ずれの切り分けと型番の区別方法をまとめました。</p>
+<p><a class="cta" href="../">規格検索・配置ツールを開く</a></p>
+{qa_html}
+<section class="card">
+<h2>混同しやすい組（同じ面数・違う寸法）</h2>
+<ul>
+{confusion_html}
+</ul>
+</section>
+<section class="card">
+<h2>出典と免責</h2>
+<p>規格値はプラス公式カタログ「マルチラベル」面付け図と公式ラインナップで2026-12-15に確認した事実情報です。公式の表や図版は転載していません。</p>
+<p class="notice">仕様変更の可能性があるため、印刷前に手元の用紙品番とメーカー公式情報を再確認し、倍率100％で普通紙へテスト印刷してください。メーカー名・品番は事実表示であり、提携・推奨を意味しません。本ツールは試作品であり、規格の正確性を保証するものではありません。</p>
+</section>
+</main>
+<footer><div>ラベル規格ナビ（試作品）。入力内容はブラウザ外へ送信されません。</div></footer>
+</body>
+</html>
+"""
+
+
 def sitemap() -> str:
-    urls = [(BASE_URL, "1.0"), (f"{BASE_URL}labels/", "0.9")]
+    urls = [(BASE_URL, "1.0"), (f"{BASE_URL}labels/", "0.9"), (f"{BASE_URL}faq/", "0.8")]
     urls.extend((page_url(spec), "0.8") for spec in SPECS)
     entries = "\n".join(
         "  <url>\n"
@@ -257,8 +346,11 @@ def main() -> None:
         page_dir = labels_dir / slug(spec)
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(spec_page(spec), encoding="utf-8")
+    faq_dir = ROOT / "faq"
+    faq_dir.mkdir(exist_ok=True)
+    (faq_dir / "index.html").write_text(faq_page(), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
-    print(f"Generated hub + {len(SPECS)} model pages + sitemap.xml (base: {BASE_URL})")
+    print(f"Generated hub + {len(SPECS)} model pages + FAQ + sitemap.xml (base: {BASE_URL})")
 
 
 if __name__ == "__main__":

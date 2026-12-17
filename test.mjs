@@ -29,7 +29,7 @@ const hub=fs.readFileSync(new URL('./labels/index.html',import.meta.url),'utf8')
 const sitemap=fs.readFileSync(new URL('./sitemap.xml',import.meta.url),'utf8');
 assert(hub.includes('全12規格'),'hub count missing');
 assert(hub.includes('出典と免責'),'hub disclaimer missing');
-assert((sitemap.match(/<url>/g)||[]).length===14,'sitemap must contain top, hub, and 12 model pages');
+assert((sitemap.match(/<url>/g)||[]).length===15,'sitemap must contain top, hub, FAQ, and 12 model pages');
 assert(sitemap.includes('https://jocastaops-del.github.io/label-tool/'),'sitemap base missing');
 for(const [name,text] of [['hub',hub],['sitemap',sitemap],['index',html]]){
  assert(!text.includes('example.invalid'),`${name} stale example.invalid base`);
@@ -51,4 +51,11 @@ for(const s of specs){
  assert(!page.includes('example.invalid')&&!page.includes('noindex'),`${s.id} stale draft base/noindex`);
 }
 console.log(`PASS ${specs.length} source-checked specs; geometry, source metadata, UI tokens, no network-send code`);
-console.log('PASS SEO hub + 12 model pages; internal links, source/disclaimer, published sitemap');
+const faq=fs.readFileSync(new URL('./faq/index.html',import.meta.url),'utf8');
+for(const token of ['印刷がずれます','混同しやすい組','12面は2種','18面は2種','24面は2種','未収録の型番を推測で案内しません','提携・推奨を意味しません','FAQPage','href="../labels/"']) assert(faq.includes(token),`faq missing ${token}`);
+assert(sitemap.includes('faq/'),'sitemap missing faq');
+assert(hub.includes('href="../faq/"'),'hub missing faq link');
+assert(html.includes('href="faq/"'),'index missing faq link');
+assert(!/fetch\(|XMLHttpRequest|sendBeacon/.test(faq),'faq network sending code found');
+assert(!faq.includes('example.invalid')&&!faq.includes('noindex'),'faq stale draft base/noindex');
+console.log('PASS SEO hub + 12 model pages + FAQ; internal links, source/disclaimer, published sitemap');
